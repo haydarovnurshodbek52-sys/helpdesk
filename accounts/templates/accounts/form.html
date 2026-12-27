@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="card mx-auto" style="max-width: 32rem">
+  <div class="card-body">
+    <h1 class="h4 mb-3">{{ heading }}</h1>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn btn-primary mt-3">{{ button }}</button>
+      {% if show_register %}
+        <a class="btn btn-link mt-3" href="{% url 'accounts:register' %}">Регистрация</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

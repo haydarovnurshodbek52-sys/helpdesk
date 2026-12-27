@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Заявка #{{ ticket.pk }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+  <h1 class="h4">#{{ ticket.pk }} {{ ticket.title }}</h1>
+  {% if can_edit %}<a class="btn btn-outline-primary" href="{% url 'tickets:edit' ticket.pk %}">Изменить</a>{% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card card-body mb-3">{{ ticket.description|linebreaks }}</div>
+
+    <h2 class="h5">Комментарии</h2>
+    {% for comment in comments %}
+      <div class="card card-body mb-2">
+        <small class="text-muted">{{ comment.author }} · {{ comment.created_at|date:"d.m.Y H:i" }}
+          {% if comment.is_internal %}· внутренний{% endif %}</small>
+        {{ comment.body|linebreaks }}
+      </div>
+    {% empty %}<p class="text-muted">Комментариев нет.</p>{% endfor %}
+    {% if comment_form %}
+      <form method="post" action="{% url 'tickets:comment' ticket.pk %}">
+        {% csrf_token %}{{ comment_form.as_div }}
+        <button class="btn btn-primary mt-2">Отправить</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-body mb-3">
+      <div>Статус: <b>{{ ticket.get_status_display }}</b></div>
+      <div>Приоритет: {{ ticket.get_priority_display }}</div>
+      <div>Категория: {{ ticket.category|default:"—" }}</div>
+      <div>Автор: {{ ticket.author }}</div>
+      <div>Исполнитель: {{ ticket.assignee|default:"—" }}</div>
+      <div>Срок: {{ ticket.due_date|date:"d.m.Y"|default:"—" }}
+        {% if ticket.is_overdue %}<span class="badge text-bg-danger">просрочена</span>{% endif %}</div>
+    </div>
+    {% if status_form %}
+      <form method="post" action="{% url 'tickets:status' ticket.pk %}" class="card card-body mb-3">
+        {% csrf_token %}{{ status_form.as_div }}
+        <button class="btn btn-outline-primary mt-2">Изменить статус</button>
+      </form>
+    {% endif %}
+    {% if assign_form %}
+      <form method="post" action="{% url 'tickets:assign' ticket.pk %}" class="card card-body mb-3">
+        {% csrf_token %}{{ assign_form.as_div }}
+        <button class="btn btn-outline-primary mt-2">Назначить</button>
+      </form>
+    {% endif %}
+    <div class="card card-body mb-3">
+      <h2 class="h6">Файлы</h2>
+      {% for item in attachments %}
+        <a href="{% url 'tickets:download' ticket.pk item.pk %}">{{ item.original_name }}</a>
+      {% empty %}<span class="text-muted">Нет файлов.</span>{% endfor %}
+      {% if attachment_form %}
+        <form method="post" enctype="multipart/form-data" action="{% url 'tickets:attach' ticket.pk %}">
+          {% csrf_token %}{{ attachment_form.as_div }}
+          <button class="btn btn-sm btn-outline-primary mt-2">Загрузить</button>
+        </form>
+      {% endif %}
+    </div>
+    {% if history %}
+      <div class="card card-body">
+        <h2 class="h6">История</h2>
+        {% for row in history %}
+          <small>{{ row.changed_at|date:"d.m H:i" }} · {{ row.changed_by }}: {{ row.get_from_status_display }} → {{ row.get_to_status_display }}{% if row.comment %} ({{ row.comment }}){% endif %}</small>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
