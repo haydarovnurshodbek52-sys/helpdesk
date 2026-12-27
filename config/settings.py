@@ -30,9 +30,9 @@ if not SECRET_KEY_FILE.exists():
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or SECRET_KEY_FILE.read_text().strip()
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
 
 
 # Application definition
@@ -140,3 +140,9 @@ MEDIA_ROOT = BASE_DIR / "media"
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "accounts:login"
+
+
+
+
+
+STATIC_ROOT = BASE_DIR / "staticfiles"

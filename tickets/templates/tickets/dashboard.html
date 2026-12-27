@@ -5,7 +5,7 @@
 <div class="row g-3 mb-4">
   {% for label, value, query in cards %}
     <div class="col-6 col-md-4 col-lg-2">
-      <a class="card card-body text-decoration-none h-100" href="{% url 'tickets:list' %}{% if query %}?{{ query }}{% endif %}">
+      <a class="card card-body stat text-decoration-none h-100" href="{% url 'tickets:list' %}{% if query %}?{{ query }}{% endif %}">
         <span class="text-muted">{{ label }}</span>
         <span class="fs-2 fw-bold">{{ value }}</span>
       </a>

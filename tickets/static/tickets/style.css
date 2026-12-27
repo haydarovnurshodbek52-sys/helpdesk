@@ -1,0 +1,51 @@
+/* Цвета проекта: меняйте здесь */
+:root {
+  --brand: #4f46e5;
+  --brand-dark: #4338ca;
+  --bg: #f5f6fb;
+  --radius: .9rem;
+}
+
+body { background: var(--bg); }
+
+/* Верхнее меню */
+.app-nav { background: linear-gradient(90deg, #1e1b4b, var(--brand-dark)); }
+.app-nav .nav-link { color: #c7d2fe; }
+.app-nav .nav-link:hover { color: #fff; }
+
+/* Карточки и таблицы */
+.card, .table-responsive, .list-group {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 4px 18px rgb(30 27 75 / .07);
+}
+.table th { font-size: .8rem; text-transform: uppercase; color: #6b7280; }
+.table td, .table th { padding: .9rem 1rem; }
+
+/* Кнопки */
+.btn { border-radius: .6rem; }
+.btn-primary { --bs-btn-bg: var(--brand); --bs-btn-border-color: var(--brand);
+  --bs-btn-hover-bg: var(--brand-dark); --bs-btn-hover-border-color: var(--brand-dark); }
+
+/* Поля форм */
+main input:not([type=checkbox]):not([type=file]), main select, main textarea {
+  display: block;
+  width: 100%;
+  padding: .5rem .75rem;
+  border: 1px solid #d1d5db;
+  border-radius: .6rem;
+  background: #fff;
+}
+main input:focus, main select:focus, main textarea:focus {
+  outline: 3px solid rgb(79 70 229 / .25);
+  border-color: var(--brand);
+}
+main form label { margin-top: .6rem; }
+.helptext { display: block; font-size: .85rem; color: #6b7280; }
+
+/* Вход и регистрация */
+.auth-card { max-width: 26rem; margin: 3rem auto; }
+
+/* Дашборд */
+.stat { border-top: 4px solid var(--brand) !important; transition: transform .15s; }
+.stat:hover { transform: translateY(-3px); }
