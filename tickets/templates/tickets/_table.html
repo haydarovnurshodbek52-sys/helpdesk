@@ -1,0 +1,19 @@
+<div class="table-responsive bg-white rounded shadow-sm">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>№</th><th>Тема</th><th>Статус</th><th>Приоритет</th><th>Исполнитель</th></tr></thead>
+    <tbody>
+      {% for ticket in tickets %}
+        <tr>
+          <td>{{ ticket.pk }}</td>
+          <td><a href="{% url 'tickets:detail' ticket.pk %}">{{ ticket.title }}</a>
+            {% if ticket.is_overdue %}<span class="badge text-bg-danger">просрочена</span>{% endif %}</td>
+          <td>{% include "tickets/_badge.html" %}</td>
+          <td>{{ ticket.get_priority_display }}</td>
+          <td>{{ ticket.assignee|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">Заявок не найдено.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

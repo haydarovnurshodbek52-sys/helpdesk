@@ -1,0 +1,1 @@
+<span class="badge text-bg-{% if ticket.status == 'new' %}primary{% elif ticket.status == 'in_progress' %}warning{% elif ticket.status == 'resolved' %}success{% else %}secondary{% endif %}">{{ ticket.get_status_display }}</span>

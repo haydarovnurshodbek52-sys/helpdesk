@@ -2,12 +2,24 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
+from django.db.models import Count, Q
 from django.http import FileResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from . import permissions, services
-from .forms import AssignForm, AttachmentForm, CommentForm, StatusForm, TicketForm
+from accounts.models import User
+
+from .forms import (
+    AssignForm,
+    AttachmentForm,
+    CategoryForm,
+    CommentForm,
+    FilterForm,
+    StatusForm,
+    TicketForm,
+)
+from .models import Category, Ticket
 
 
 def get_ticket(request, pk):
@@ -27,13 +39,70 @@ def show_errors(request, form):
 
 
 @login_required
+def home(request):
+    return redirect("dashboard" if request.user.is_manager else "tickets:list")
+
+
+@login_required
+def dashboard(request):
+    require(request.user.is_manager)
+    tickets = permissions.visible_tickets(request.user)
+    counts = tickets.aggregate(
+        total=Count("pk"),
+        **{value: Count("pk", filter=Q(status=value)) for value in Ticket.Status.values},
+    )
+    cards = [("Всего", counts["total"], "")]
+    cards += [
+        (label, counts[value], f"status={value}")
+        for value, label in Ticket.Status.choices
+    ]
+    cards.append(("Просрочено", services.overdue(tickets).count(), "overdue=on"))
+    workload = (
+        User.objects.filter(role=User.Role.SPECIALIST, is_active=True)
+        .annotate(
+            open_count=Count(
+                "assigned_tickets",
+                filter=Q(assigned_tickets__status__in=services.ACTIVE),
+            )
+        )
+        .order_by("-open_count", "username")
+    )
+    return render(
+        request,
+        "tickets/dashboard.html",
+        {"cards": cards, "workload": workload, "latest": tickets[:8]},
+    )
+
+
+@login_required
+def categories(request):
+    require(request.user.is_manager)
+    form = CategoryForm(request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Категория добавлена.")
+        return redirect("tickets:categories")
+    return render(
+        request,
+        "tickets/categories.html",
+        {"form": form, "categories": Category.objects.all()},
+    )
+
+
+@login_required
 def ticket_list(request):
-    paginator = Paginator(permissions.visible_tickets(request.user), 10)
+    tickets = permissions.visible_tickets(request.user)
+    form = FilterForm(request.GET or None, user=request.user)
+    if form.is_bound:
+        form.is_valid()
+        tickets = services.filter_tickets(tickets, form.cleaned_data)
+    paginator = Paginator(tickets, 10)
     return render(
         request,
         "tickets/list.html",
         {
             "page": paginator.get_page(request.GET.get("page")),
+            "filter_form": form,
             "can_create": permissions.can_create(request.user),
         },
     )

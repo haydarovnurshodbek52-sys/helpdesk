@@ -1,5 +1,7 @@
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
 
 from .models import Ticket, TicketComment, TicketStatusHistory
 
@@ -42,3 +44,21 @@ def add_comment(ticket, user, body, is_internal=False):
     comment.full_clean()
     comment.save()
     return comment
+
+
+def overdue(tickets):
+    return tickets.filter(status__in=ACTIVE, due_date__lt=timezone.localdate())
+
+
+def filter_tickets(tickets, data):
+    """Применяет проверенные значения FilterForm."""
+    if query := data.get("q"):
+        tickets = tickets.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )
+    for field in ("status", "priority", "category", "assignee", "author"):
+        if value := data.get(field):
+            tickets = tickets.filter(**{field: value})
+    if data.get("overdue"):
+        tickets = overdue(tickets)
+    return tickets

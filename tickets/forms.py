@@ -59,3 +59,37 @@ class AttachmentForm(forms.ModelForm):
     class Meta:
         model = TicketAttachment
         fields = ("file",)
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ("name", "description", "is_active")
+
+
+class FilterForm(forms.Form):
+    q = forms.CharField(label="Поиск", required=False, max_length=100)
+    status = forms.ChoiceField(
+        label="Статус", required=False, choices=[("", "Все"), *Ticket.Status.choices]
+    )
+    priority = forms.ChoiceField(
+        label="Приоритет", required=False, choices=[("", "Все"), *Ticket.Priority.choices]
+    )
+    category = forms.ModelChoiceField(
+        label="Категория", required=False, queryset=Category.objects.all(), empty_label="Все"
+    )
+    assignee = forms.ModelChoiceField(
+        label="Исполнитель",
+        required=False,
+        queryset=User.objects.filter(role=User.Role.SPECIALIST),
+        empty_label="Все",
+    )
+    author = forms.ModelChoiceField(
+        label="Автор", required=False, queryset=User.objects.all(), empty_label="Все"
+    )
+    overdue = forms.BooleanField(label="Только просроченные", required=False)
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not user.is_manager:
+            del self.fields["assignee"], self.fields["author"]

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Категории{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Категории</h1>
+<div class="row g-3">
+  <div class="col-md-7">
+    <ul class="list-group">
+      {% for category in categories %}
+        <li class="list-group-item">{{ category.name }}
+          {% if not category.is_active %}<span class="badge text-bg-secondary">скрыта</span>{% endif %}</li>
+      {% empty %}<li class="list-group-item text-muted">Категорий пока нет.</li>{% endfor %}
+    </ul>
+  </div>
+  <form method="post" class="col-md-5">
+    <div class="card card-body">
+      {% csrf_token %}{{ form.as_div }}
+      <button class="btn btn-primary mt-3">Добавить</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

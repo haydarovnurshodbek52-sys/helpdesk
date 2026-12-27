@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Дашборд</h1>
+<div class="row g-3 mb-4">
+  {% for label, value, query in cards %}
+    <div class="col-6 col-md-4 col-lg-2">
+      <a class="card card-body text-decoration-none h-100" href="{% url 'tickets:list' %}{% if query %}?{{ query }}{% endif %}">
+        <span class="text-muted">{{ label }}</span>
+        <span class="fs-2 fw-bold">{{ value }}</span>
+      </a>
+    </div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <h2 class="h5">Последние заявки</h2>
+    {% include "tickets/_table.html" with tickets=latest %}
+  </div>
+  <div class="col-lg-4">
+    <h2 class="h5">Нагрузка специалистов</h2>
+    <ul class="list-group">
+      {% for person in workload %}
+        <li class="list-group-item d-flex justify-content-between">{{ person }}
+          <span class="badge text-bg-primary">{{ person.open_count }}</span></li>
+      {% empty %}<li class="list-group-item text-muted">Специалистов нет.</li>{% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}
